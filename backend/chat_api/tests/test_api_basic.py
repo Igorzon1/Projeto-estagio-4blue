@@ -1,6 +1,6 @@
 from django.test import TestCase
 from rest_framework.test import APIClient
-from .models import Message
+from ..models import Message
 
 class MessageAPITest(TestCase):
     def setUp(self):
