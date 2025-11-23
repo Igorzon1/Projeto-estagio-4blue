@@ -1,203 +1,244 @@
-# 🧠 Sobre o Projeto
+# 🧠 Desafio Chatbot de Atendimento Simulado
 
-Este projeto implementa um chat de atendimento simulado, com dois usuários mockados (User A e User B) que podem:
+Este projeto implementa um protótipo fullstack de um sistema de chat,
+atendendo aos requisitos de simulação de atendimento (mockado). O foco
+principal do desenvolvimento foi a **arquitetura escalável**,
+**performance de banco de dados** e **clean code**.
 
-- Enviar mensagens para o atendimento (bot)
-- Receber respostas automáticas
-- Visualizar o histórico filtrado por usuário
-- Alternar entre perfis sem autenticação real
+## 📅 Diário de Desenvolvimento (DevLog)
 
-O sistema foi desenvolvido utilizando Django Rest Framework no backend e React + Vite no frontend, seguindo boas práticas de organização, componentização e clean code.
+O projeto foi executado simulando um ambiente ágil de sprints curtos,
+demonstrando organização e evolução técnica:
+
+-   **Dia 1: MVP e Funcionalidade (Core)**
+    -   Implementação do Backend Django e Banco de Dados.
+    -   Configuração do React e rotas básicas.
+    -   ✅ *Meta:* Garantir que a troca de usuários e o chat
+        funcionassem (Requisitos Funcionais).
+-   **Dia 2: Refatoração e Arquitetura (Quality Assurance)**
+    -   **Refatoração (Fat Model):** Lógica do Bot movida da View para o
+        Model (`save` method), garantindo consistência de dados e código
+        limpo.
+    -   **Performance:** Adição de índices compostos no Banco de Dados
+        para otimizar a filtragem por usuário.
+    -   **Features Extras:** Implementação de busca textual com
+        `Q Objects`, filtro por data e exportação CSV.
+    -   ✅ *Meta:* Garantir escalabilidade, segurança e qualidade de
+        código.
+-   **Dia 3: Interface e Experiência (UI/UX)**
+    -   Refinamento visual da interface.
+    -   Implementação de feedback visual de carregamento e tratamento de
+        erros.
+    -   ✅ *Meta:* Entregar uma interface intuitiva e agradável.
+
+------------------------------------------------------------------------
 
 ## 🚀 Tecnologias Utilizadas
 
 ### ⚙ Backend
 
-- Python 3.12+
-- Django 5
-- Django Rest Framework
-- django-cors-headers
-- SQLite (desenvolvimento)
+-   **Python 3.12+**
+-   **Django 5**
+-   **Django Rest Framework (DRF)**
+-   **django-filter** (Para filtragem avançada)
+-   **django-cors-headers**
+-   **SQLite** (Banco de dados relacional para desenvolvimento)
 
 ### 💻 Frontend
 
-- React 18
-- Vite
-- Axios
-- React Router DOM
+-   **React 18**
+-   **Vite**
+-   **Axios**
+-   **React Router DOM**
+
+------------------------------------------------------------------------
 
 ## 🏗 Arquitetura da Solução
 
-A solução foi estruturada para refletir padrões profissionais adotados no mercado:
+A solução foi estruturada para refletir padrões profissionais de
+engenharia de software:
 
-### ✔ ViewSet + Router (Padrão REST moderno)
+### ✔ 1. Fat Model, Skinny View (Encapsulamento)
 
-Uso de ModelViewSet, evitando rotas duplicadas como `/create/` e tornando a API mais consistente:
+Diferente de abordagens iniciantes que colocam lógica na View, a regra
+de resposta do Bot foi encapsulada no método `save()` do Model. \*
+**Vantagem:** O bot responde automaticamente mesmo se a mensagem for
+criada via Django Shell ou Admin, garantindo integridade da regra de
+negócio.
 
-- `POST /api/messages/` → cria mensagem
-- `GET /api/messages/?user_id=A` → lista filtrada
-- `GET /api/messages/` → lista completa
+### ✔ 2. Performance e Indexação
 
-### ✔ Lógica encapsulada
+O histórico de mensagens é o recurso mais acessado. Para garantir
+performance conforme a tabela cresce, foi criado um **Índice Composto**:
 
-Toda a regra da resposta automática do bot fica no `perform_create`, garantindo:
-
-- controller limpo
-- serializer protegido
-- lógica centralizada
-
-### ✔ Filtro de histórico no get_queryset
-
-Mostra domínio de DRF:
-
-```python
-def get_queryset(self):
-    user_id = self.request.query_params.get("user_id")
-    qs = Message.objects.all()
-    return qs.filter(user_id=user_id) if user_id else qs
+``` python
+indexes = [
+    models.Index(fields=["sender", "created_at"]),
+]
 ```
 
-### ✔ Frontend com Context API
+Isso evita "Full Table Scans" na busca de histórico por usuário.
 
-O UserContext mantém o usuário selecionado globalmente.
-Assim, tanto o Chat quanto o Histórico reagem automaticamente a mudanças.
+### ✔ 3. Filtragem Avançada e Escalável
 
-- Nenhum prop drilling
-- Nenhum estado duplicado
-- Padrão React moderno
+Substituímos querysets manuais por django-filters combinados com Q
+Objects. \* A API suporta buscas complexas como:
+`?keyword=preço&created_after=2023-01-01`. \* Busca textual
+(case-insensitive) tanto na mensagem do usuário quanto na resposta do
+bot.
+
+### ✔ 4. Frontend com Context API
+
+O UserContext mantém o estado global do usuário ("A" ou "B"), eliminando
+prop drilling e garantindo que o Histórico e o Chat estejam sempre
+sincronizados.
+
+------------------------------------------------------------------------
 
 ## 📦 Como Rodar o Projeto
 
 ### 🟦 1. Clonar o repositório
 
-```bash
+``` bash
 git clone https://github.com/seu-usuario/seu-projeto.git
 cd seu-projeto
 ```
 
 ### 🟧 2. Backend (Django + DRF)
 
-Entre na pasta:
+Entre na pasta do backend:
 
-```bash
+``` bash
 cd backend
 ```
 
-Crie o ambiente virtual:
+Crie e ative o ambiente virtual:
 
-```bash
+``` bash
 python -m venv venv
-venv\Scripts\activate  # Windows
+# Windows:
+venv\Scriptsctivate
+# Linux/Mac:
+source venv/bin/activate
 ```
 
 Instale dependências:
 
-```bash
+``` bash
 pip install -r requirements.txt
 ```
 
-Realize migrações:
+Realize as migrações e rode o servidor:
 
-```bash
+``` bash
 python manage.py makemigrations
 python manage.py migrate
-```
-
-Execute o servidor:
-
-```bash
 python manage.py runserver
 ```
 
-O backend rodará em:
-
-👉 **http://localhost:8000/api/messages/**
+📍 Backend rodando em: `http://localhost:8000/api/messages/`
 
 ### 🟩 3. Frontend (React + Vite)
 
-Abra outra janela do terminal:
+Em outro terminal, entre na pasta do frontend:
 
-```bash
+``` bash
 cd frontend
+```
+
+Instale as dependências e rode o projeto:
+
+``` bash
 npm install
 npm run dev
 ```
 
-O frontend rodará em:
+📍 Frontend rodando em: `http://localhost:5173/`
 
-👉 **http://localhost:5173/**
+------------------------------------------------------------------------
 
-## 🔗 Comunicação Front ↔ Back
+## 🔗 Funcionalidades da API
 
-As requisições usam o arquivo:
+A comunicação entre Front e Back utiliza o arquivo
+`frontend/src/api.js`. Além do CRUD padrão, a API possui endpoints
+robustos:
 
-```
-frontend/src/api.js
-```
+  ----------------------------------------------------------------------------
+  Método                  Endpoint                     Descrição
+  ----------------------- ---------------------------- -----------------------
+  GET                     /api/messages/?user_id=A     Lista histórico do
+                                                       Usuário A
 
-Com endpoint padrão:
+  GET                     /api/messages/?keyword=olá   Busca textual em
+                                                       mensagens e respostas
 
-```javascript
-const API_BASE = "http://localhost:8000/api";
-```
+  GET                     /api/messages/export_csv/    \[Extra\] Baixa
+                                                       relatório CSV dos dados
+                                                       filtrados
+  ----------------------------------------------------------------------------
+
+------------------------------------------------------------------------
 
 ## 📁 Estrutura de Pastas
 
-```
-backend/
-  chat_api/
-    models.py
-    views.py
-    serializers.py
-    urls.py
-  config/
-    settings.py
+    backend/
+      chat_api/
+        models.py
+        views.py
+        serializers.py
+        urls.py
+        filters.py   # Lógica de filtros avançados
+      config/
+        settings.py
 
-frontend/
-  src/
-    api.js
-    App.jsx
-    main.jsx
-    contexts/
-      UserContext.jsx
-    components/
-      UserSelector.jsx
-    pages/
-      ChatPage.jsx
-      HistoryPage.jsx
-```
+    frontend/
+      src/
+        api.js
+        App.jsx
+        main.jsx
+        contexts/
+          UserContext.jsx
+        components/
+          UserSelector.jsx
+          FiltersPanel.jsx
+        pages/
+          ChatPage.jsx
+          HistoryPage.jsx
+
+------------------------------------------------------------------------
 
 ## 🤖 Fluxo de Funcionamento
 
-1. Usuário escolhe "User A" ou "User B"
-2. Envia uma mensagem
-3. Backend salva a mensagem e automaticamente gera a resposta mockada
-4. Chat exibe mensagem + resposta
-5. Tela de histórico carrega todas as mensagens filtradas pelo usuário
+-   Usuário escolhe "User A" ou "User B".
+-   Envia uma mensagem no Chat.
+-   Backend salva a mensagem e automaticamente gera a resposta mockada
+    (via Model.save).
+-   Chat exibe mensagem + resposta instantaneamente.
+-   Tela de histórico carrega todas as mensagens filtradas pelo usuário
+    ativo, permitindo busca por data ou palavra-chave.
 
-## 🧪 Testes
-
-(Opcional, se implementar no futuro)
-
-- Teste de criação de mensagem
-- Teste de filtro user_id na listagem
-- Teste de resposta automática
+------------------------------------------------------------------------
 
 ## 📝 Decisões Técnicas (Resumo para Avaliadores)
 
-Este bloco é importante, pois recrutadores analisam isso:
+-   **DRF & ViewSets:** Utilizado ModelViewSet para reduzir código
+    boilerplate e manter o padrão RESTful.
+-   **Defensive Programming:** No Frontend, utilizei referências de
+    montagem (`mountedRef`) e tratamentos de erro centralizados para
+    evitar falhas silenciosas ou memory leaks.
+-   **Separação de Responsabilidades:**
+    -   Model: Regras de Negócio (Bot response).
+    -   Serializer: Validação de dados e proteção (read_only_fields).
+    -   View: Interface HTTP e Filtros.
+-   **Extensibilidade:** O backend está preparado para novas regras de
+    bot sem alterar Views ou Serializers.
 
-- Usei Django Rest Framework para criar uma API organizada e extensível.
-- Optei por ModelViewSet + DefaultRouter para seguir o padrão REST e reduzir rotas desnecessárias.
-- Habilitei CORS corretamente para permitir a comunicação segura entre React e Django.
-- No frontend, usei Context API para o gerenciamento global do usuário mockado.
-- Toda a lógica de negócio da resposta automática do bot está concentrada no `perform_create`, mantendo separação de responsabilidades.
-- O histórico é buscado via query param (`?user_id=`), uma solução simples e eficiente.
+------------------------------------------------------------------------
 
 ## 🧠 Possíveis Melhorias Futuras
 
-- Adicionar WebSockets para chat em tempo real
-- Substituir respostas mockadas por LLMs
-- Criar testes automatizados com Pytest + DRF
-- Adicionar Dockerfile + Docker Compose
-- Interface mais estilizada com Tailwind
+-   Adicionar WebSockets (Django Channels) para chat em tempo real.
+-   Substituir lógica condicional do Bot por integração com OpenAI API.
+-   Containerização com Docker Compose.
+-   Testes automatizados (Pytest) para garantir integridade dos filtros
+    complexos.

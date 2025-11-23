@@ -3,8 +3,6 @@ import { UserContext } from "../contexts/UserContext";
 import { getMessages, exportCsv } from "../api";
 import FiltersPanel from "../components/FiltersPanel";
 
-const TEST_FILE_PATH = "/mnt/data/Teste Tecnico .pdf"; // caminho local do PDF (referência)
-
 export default function HistoryPage() {
   const { currentUser } = useContext(UserContext);
 
@@ -122,10 +120,6 @@ export default function HistoryPage() {
   return (
     <div style={{ padding: 20 }}>
       <h2>Histórico — Usuário {currentUser || "?"}</h2>
-
-      <p style={{ fontSize: 12, color: "#666" }}>
-        (Arquivo de referência do teste: <code>{TEST_FILE_PATH}</code>)
-      </p>
 
       <FiltersPanel onApply={applyFilters} initial={{ sender: currentUser }} />
 
