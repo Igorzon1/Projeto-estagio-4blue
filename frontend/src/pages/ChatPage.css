@@ -1,0 +1,108 @@
+/* Container principal */
+.chat-container {
+  max-width: 800px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  height: 80vh; /* Ocupa 80% da altura da tela */
+  border: 1px solid #ddd;
+  border-radius: 12px;
+  background-color: #f9f9f9;
+  overflow: hidden;
+}
+
+/* Header */
+.chat-header {
+  background-color: #fff;
+  padding: 15px;
+  border-bottom: 1px solid #eee;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+/* Área de mensagens (Scroll) */
+.messages-list {
+  flex: 1;
+  padding: 20px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+/* O Balão de Mensagem (Base) */
+.message-group {
+  display: flex;
+  flex-direction: column;
+  max-width: 70%;
+}
+
+/* Balão do Usuário (Direita, Azul) */
+.message-group.user {
+  align-self: flex-end;
+  align-items: flex-end;
+}
+
+.message-group.user .message-bubble {
+  background-color: #007bff; /* Azul padrão */
+  color: white;
+  border-radius: 15px 15px 0 15px;
+}
+
+/* Balão do Bot (Esquerda, Cinza) */
+.message-group.bot {
+  align-self: flex-start;
+  align-items: flex-start;
+}
+
+.message-group.bot .message-bubble {
+  background-color: #e9ecef; /* Cinza claro */
+  color: #333;
+  border-radius: 15px 15px 15px 0;
+}
+
+/* Estilo comum do balão */
+.message-bubble {
+  padding: 10px 15px;
+  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+  position: relative;
+}
+
+/* Data/Hora pequena */
+.message-timestamp {
+  font-size: 0.75rem;
+  color: #999;
+  margin-top: 4px;
+}
+
+/* Input area */
+.chat-form {
+  padding: 15px;
+  background-color: #fff;
+  border-top: 1px solid #eee;
+  display: flex;
+  gap: 10px;
+}
+
+.message-input {
+  flex: 1;
+  padding: 10px;
+  border: 1px solid #ddd;
+  border-radius: 20px;
+  resize: none;
+}
+
+.send-button {
+  background-color: #007bff;
+  color: white;
+  border: none;
+  border-radius: 20px;
+  padding: 0 20px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+.send-button:disabled {
+  background-color: #ccc;
+}
