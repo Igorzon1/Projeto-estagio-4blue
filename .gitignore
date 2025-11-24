@@ -1,0 +1,39 @@
+# --- GERAL & OS ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# --- PYTHON (BACKEND) ---
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+# Ambientes virtuais (nomes comuns)
+venv/
+env/
+.env
+.venv/
+# Banco de dados (geralmente não se sobe o sqlite local)
+db.sqlite3
+# Logs
+*.log
+
+# --- NODE / REACT (FRONTEND) ---
+node_modules/
+npm-debug.log
+yarn-error.log
+pnpm-debug.log
+# Build production
+dist/
+build/
+# Variáveis de ambiente
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# --- TESTES ---
+.coverage
+htmlcov/
